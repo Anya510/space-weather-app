@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Space Weather Dashboard</title>
+
+    <style>
+        body{
+            background:#050816;
+            color:white;
+            font-family:Arial;
+            padding:30px;
+        }
+
+        h1{
+            color:#5ecbff;
+        }
+
+        .grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:20px;
+        }
+
+        .card{
+            background:#111827;
+            padding:20px;
+            border-radius:10px;
+        }
+
+        .value{
+            font-size:32px;
+            color:#00ffb3;
+            margin-top:10px;
+        }
+
+        .alert{
+            border-left:4px solid #ff4d4d;
+            padding:10px;
+            margin:10px 0;
+            background:#1a1a2e;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🚀 Space Weather Dashboard</h1>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>Solar Wind Speed</h3>
+        <div class="value" id="wind">Loading...</div>
+    </div>
+
+    <div class="card">
+        <h3>Geomagnetic Activity (Kp)</h3>
+        <div class="value" id="kp">Loading...</div>
+    </div>
+
+</div>
+
+<div class="card" style="margin-top:20px;">
+    <h3>Latest Alerts</h3>
+    <div id="alerts"></div>
+</div>
+
+<script>
+
+async function loadData(){
+
+    // Solar wind
+    const solar = await fetch('/api/solar');
+    const solarData = await solar.json();
+
+    document.getElementById('wind').innerText =
+        solarData.wind_speed + ' km/s';
+
+
+    // Geomagnetic
+    const geo = await fetch('/api/geostorm');
+    const geoData = await geo.json();
+
+    document.getElementById('kp').innerText =
+        geoData.kp_index;
+
+
+    // Alerts
+    const alertsReq = await fetch('/api/alerts');
+    const alertsData = await alertsReq.json();
+
+    let html = '';
+
+    alertsData.forEach(alert => {
+        html += `
+            <div class="alert">
+                ${alert.message || JSON.stringify(alert)}
+            </div>
+        `;
+    });
+
+    document.getElementById('alerts').innerHTML = html;
+}
+
+loadData();
+
+setInterval(loadData, 60000);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: space-weather-app
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: space-weather
+
+  template:
+    metadata:
+      labels:
+        app: space-weather
+
+    spec:
+      containers:
+      - name: space-weather-container
+        image: space-weather-app:latest
+
+        imagePullPolicy: Never
+
+        ports:
+        - containerPort: 5000
